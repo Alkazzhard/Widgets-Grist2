@@ -7,210 +7,1117 @@
 <script src="https://docs.getgrist.com/grist-plugin-api.js"></script>
 <style>
 :root {
-  --primary: #3e5de7;
-  --primary-dark: #2845c1;
-  --primary-light: #dce6ff;
-  --bg: #f8fafc;
-  --card-bg: #fff;
-  --text: #1e293b;
-  --text-muted: #64748b;
-  --text-light: #94a3b8;
-  --border: #e2e8f0;
-  --shadow: 0 1px 3px rgba(0,0,0,.08);
+  --primary:#4f46e5;--primary-dark:#4338ca;--primary-light:#e0e7ff;
+  --bg:#f8fafc;--card-bg:#fff;
+  --text:#1e293b;--text-muted:#64748b;--text-light:#94a3b8;
+  --border:#e2e8f0;--border-dark:#cbd5e1;
+  --shadow:0 1px 3px rgba(0,0,0,.08);--shadow-lg:0 10px 40px rgba(0,0,0,.15);
+  --danger:#ef4444;--danger-light:#fee2e2;
+  --success:#10b981;--success-light:#d1fae5;
+  --warning:#f59e0b;--warning-light:#fef3c7;
+  --info:#3b82f6;--info-light:#dbeafe;
 }
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { height: 100%; overflow: hidden; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-body { display: flex; flex-direction: column; background: var(--bg); }
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+body{display:flex;flex-direction:column;background:var(--bg)}
 
-/* ── Navbar ── */
-.navbar {
-  flex-shrink: 0;
-  background: var(--card-bg);
-  border-bottom: 1px solid var(--border);
-  padding: 0 16px;
-  display: flex;
-  align-items: stretch;
-  gap: 2px;
-  height: 44px;
-}
-.tab {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 14px;
-  border: none;
-  border-bottom: 2px solid transparent;
-  background: transparent;
-  cursor: pointer;
-  color: var(--text-muted);
-  font-size: .8rem;
-  font-weight: 500;
-  transition: color .15s, border-color .15s;
-  font-family: inherit;
-  white-space: nowrap;
-  margin-bottom: -1px;
-}
-.tab:hover { color: var(--text); }
-.tab.active { display: none; }
-.tab svg { flex-shrink: 0; }
+/* Navbar */
+.navbar{flex-shrink:0;background:var(--card-bg);border-bottom:1px solid var(--border);padding:0 10px 0 12px;display:flex;align-items:stretch;height:44px;gap:1px}
+.navbar-tabs{display:flex;align-items:stretch;flex:1;gap:1px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.navbar-tabs::-webkit-scrollbar{display:none}
+.tab{display:flex;align-items:center;gap:6px;padding:0 13px;border:none;border-bottom:2px solid transparent;background:transparent;cursor:pointer;color:var(--text-muted);font-size:.8rem;font-weight:500;transition:color .15s,border-color .15s;font-family:inherit;white-space:nowrap;margin-bottom:-1px;flex-shrink:0}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--primary);border-bottom-color:var(--primary)}
+.app-brand{display:flex;align-items:center;gap:7px;padding:0 10px 0 2px;border-right:1px solid var(--border);margin-right:6px;flex-shrink:0;max-width:180px}
+.app-brand-icon{font-size:1.1rem;line-height:1;flex-shrink:0}
+.app-brand-name{font-size:.82rem;font-weight:700;color:var(--primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.navbar-right{display:flex;align-items:center;gap:4px;flex-shrink:0;padding-left:8px;border-left:1px solid var(--border);margin-left:4px}
+.btn-icon-nav{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border:1px solid var(--border);border-radius:7px;background:var(--card-bg);color:var(--text-muted);cursor:pointer;transition:all .15s}
+.btn-icon-nav:hover{background:var(--bg);color:var(--text);border-color:var(--border-dark)}
+.btn-icon-nav.active{background:var(--primary-light);color:var(--primary);border-color:var(--primary)}
 
-/* ── Loading bar ── */
-.load-bar {
-  position: fixed;
-  top: 44px;
-  left: 0;
-  height: 2px;
-  width: 0;
-  background: var(--primary);
-  z-index: 200;
-  opacity: 0;
-}
-.load-bar.loading {
-  animation: loading-pulse 1.4s ease-in-out infinite;
-}
-@keyframes loading-pulse {
-  0%   { width: 0;   opacity: 1; }
-  70%  { width: 85%; opacity: 1; }
-  100% { width: 100%; opacity: 0; }
-}
+/* Loading */
+.load-bar{position:fixed;top:44px;left:0;height:2px;width:0;background:var(--primary);z-index:200;opacity:0}
+.load-bar.loading{animation:lpulse 1.4s ease-in-out infinite}
+@keyframes lpulse{0%{width:0;opacity:1}70%{width:85%;opacity:1}100%{width:100%;opacity:0}}
+#skeleton{position:absolute;inset:44px 0 0 0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:10;opacity:0;pointer-events:none;transition:opacity .12s}
+#skeleton.visible{opacity:1;pointer-events:auto}
+.sk-spinner{width:28px;height:28px;border:2.5px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#frame{flex:1;border:none;width:100%;display:block;background:var(--bg);opacity:0;transition:opacity .18s ease}
+#frame.visible{opacity:1}
 
-/* ── Skeleton overlay ── */
-#skeleton {
-  position: absolute;
-  inset: 44px 0 0 0;
-  background: var(--bg);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  z-index: 10;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity .12s;
-}
-#skeleton.visible { opacity: 1; pointer-events: auto; }
-.sk-spinner {
-  width: 28px; height: 28px;
-  border: 2.5px solid var(--border);
-  border-top-color: var(--primary);
-  border-radius: 50%;
-  animation: spin .7s linear infinite;
-}
-.sk-label {
-  font-size: .75rem;
-  color: var(--text-muted);
-  font-family: inherit;
-}
-@keyframes spin { to { transform: rotate(360deg); } }
+/* Settings overlay */
+#settingsOverlay{position:fixed;inset:44px 0 0 0;background:var(--bg);z-index:100;display:none;flex-direction:column;overflow:hidden}
+#settingsOverlay.open{display:flex}
+.settings-layout{display:flex;flex:1;overflow:hidden}
+.settings-nav{width:210px;flex-shrink:0;background:var(--card-bg);border-right:1px solid var(--border);padding:16px 10px;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+.settings-nav-title{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-light);padding:0 8px 8px}
+.snav-sep{height:1px;background:var(--border);margin:8px 0}
+.snav-label{font-size:.63rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-light);padding:6px 10px 2px}
+.snav-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:7px;border:none;background:transparent;cursor:pointer;font-family:inherit;font-size:.8rem;font-weight:500;color:var(--text-muted);text-align:left;transition:all .12s;width:100%}
+.snav-item:hover{background:var(--bg);color:var(--text)}
+.snav-item.active{background:var(--primary-light);color:var(--primary)}
+.settings-content{flex:1;overflow-y:auto;padding:28px 32px;max-width:960px}
+.settings-section{display:none}
+.settings-section.active{display:block}
+.settings-section h2{font-size:1rem;font-weight:700;color:var(--text);margin-bottom:4px}
+.section-desc{font-size:.78rem;color:var(--text-muted);margin-bottom:24px;line-height:1.5}
 
-/* ── Widget frame ── */
-#frame {
-  flex: 1;
-  border: none;
-  width: 100%;
-  display: block;
-  background: var(--bg);
-  opacity: 0;
-  transition: opacity .18s ease;
-}
-#frame.visible { opacity: 1; }
+/* Cards */
+.s-card{background:var(--card-bg);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:16px}
+.s-card-title{font-size:.82rem;font-weight:700;color:var(--text);margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:7px}
+.s-row{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.s-row:last-child{margin-bottom:0}
+.s-label{font-size:.74rem;font-weight:600;color:var(--text-muted)}
+.s-input,.s-select{padding:8px 11px;border:1px solid var(--border);border-radius:8px;font-size:.82rem;color:var(--text);background:white;font-family:inherit;transition:border-color .15s,box-shadow .15s;width:100%}
+.s-input:focus,.s-select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light)}
+.color-row{display:flex;align-items:center;gap:10px}
+.color-row .s-input[type="color"]{width:44px;height:38px;padding:3px 4px;cursor:pointer;flex-shrink:0}
+.color-preview{flex:1;padding:8px 11px;border:1px solid var(--border);border-radius:8px;font-size:.82rem;font-family:inherit;background:white;color:var(--text)}
+.color-preview:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light)}
+.emoji-row{display:flex;gap:8px;flex-wrap:wrap}
+.emoji-opt{width:36px;height:36px;border-radius:8px;border:2px solid var(--border);background:var(--card-bg);font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .12s}
+.emoji-opt:hover,.emoji-opt.selected{border-color:var(--primary);background:var(--primary-light)}
+.emoji-custom{flex:1;min-width:80px;padding:7px 10px;border:1px solid var(--border);border-radius:8px;font-size:.82rem;font-family:inherit}
+.emoji-custom:focus{outline:none;border-color:var(--primary)}
+.toggle{position:relative;width:38px;height:22px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;inset:0;background:var(--border-dark);border-radius:11px;cursor:pointer;transition:background .2s}
+.toggle-slider:before{content:'';position:absolute;width:16px;height:16px;border-radius:50%;background:white;left:3px;top:3px;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.toggle input:checked+.toggle-slider{background:var(--primary)}
+.toggle input:checked+.toggle-slider:before{transform:translateX(16px)}
+
+/* Ref editor (statuts/priorités/types) */
+.ref-editor{display:flex;flex-direction:column;gap:6px}
+.ref-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:9px;background:var(--card-bg);transition:border-color .12s}
+.ref-row:hover{border-color:var(--border-dark)}
+.ref-dot{width:14px;height:14px;border-radius:50%;flex-shrink:0;cursor:pointer;border:1px solid rgba(0,0,0,.1)}
+.ref-color-input{width:0;height:0;opacity:0;position:absolute}
+.ref-key-input{width:100px;padding:5px 8px;border:1px solid var(--border);border-radius:6px;font-size:.78rem;font-family:monospace;background:var(--bg)}
+.ref-key-input:focus{outline:none;border-color:var(--primary)}
+.ref-label-input{flex:1;padding:5px 8px;border:1px solid var(--border);border-radius:6px;font-size:.82rem;font-family:inherit}
+.ref-label-input:focus{outline:none;border-color:var(--primary)}
+.ref-drag{color:var(--text-light);cursor:grab;font-size:.9rem;padding:0 2px}
+
+/* Tabs manager */
+.tabs-editor{display:flex;flex-direction:column;gap:8px}
+.tab-edit-row{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--border);border-radius:9px;background:var(--card-bg)}
+.tab-edit-row:hover{border-color:var(--border-dark)}
+.tab-edit-icon{font-size:1rem;width:28px;text-align:center;cursor:pointer;flex-shrink:0}
+.tab-icon-input{width:40px;padding:5px 6px;border:1px solid var(--border);border-radius:6px;font-size:.9rem;text-align:center;font-family:inherit}
+.tab-icon-input:focus{outline:none;border-color:var(--primary)}
+.tab-label-input{flex:1;padding:5px 8px;border:1px solid var(--border);border-radius:6px;font-size:.82rem;font-family:inherit}
+.tab-label-input:focus{outline:none;border-color:var(--primary)}
+.tab-url-input{flex:2;padding:5px 8px;border:1px solid var(--border);border-radius:6px;font-size:.75rem;font-family:monospace;color:var(--text-muted)}
+.tab-url-input:focus{outline:none;border-color:var(--primary)}
+
+/* Custom fields editor */
+.fields-editor{display:flex;flex-direction:column;gap:6px}
+.field-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:9px;background:var(--card-bg)}
+.field-row:hover{border-color:var(--border-dark)}
+.field-key{width:120px;padding:5px 8px;border:1px solid var(--border);border-radius:6px;font-size:.78rem;font-family:monospace;background:var(--bg)}
+.field-key:focus{outline:none;border-color:var(--primary)}
+.field-label{flex:1;padding:5px 8px;border:1px solid var(--border);border-radius:6px;font-size:.82rem;font-family:inherit}
+.field-label:focus{outline:none;border-color:var(--primary)}
+.field-type{width:100px;padding:5px 8px;border:1px solid var(--border);border-radius:6px;font-size:.78rem;font-family:inherit;background:white}
+.field-type:focus{outline:none;border-color:var(--primary)}
+.field-req{display:flex;align-items:center;gap:4px;font-size:.74rem;color:var(--text-muted);flex-shrink:0}
+.field-req input{accent-color:var(--primary)}
+.badge-sys{display:inline-block;padding:1px 6px;border-radius:4px;font-size:.65rem;font-weight:600;background:#f1f5f9;color:var(--text-muted)}
+
+/* Mapping table */
+.mapping-table{width:100%;border-collapse:collapse}
+.mapping-table th{text-align:left;padding:7px 10px;font-size:.71rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--border)}
+.mapping-table td{padding:7px 10px;border-bottom:1px solid var(--border);font-size:.81rem;vertical-align:middle}
+.mapping-table tr:last-child td{border-bottom:none}
+.mapping-concept{font-weight:600;color:var(--text)}
+.mapping-desc{color:var(--text-muted);font-size:.72rem;margin-top:1px}
+.badge-req{display:inline-block;padding:1px 6px;border-radius:4px;font-size:.65rem;font-weight:600;background:#fef3c7;color:#92400e}
+.badge-opt{display:inline-block;padding:1px 6px;border-radius:4px;font-size:.65rem;font-weight:600;background:#f1f5f9;color:var(--text-muted)}
+
+/* Data manager */
+.dm-toolbar{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.dm-search-wrap{position:relative;flex:1;min-width:160px}
+.dm-search-wrap svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text-light);pointer-events:none}
+.dm-search{width:100%;padding:7px 11px 7px 32px;border:1px solid var(--border);border-radius:8px;font-size:.81rem;font-family:inherit;background:var(--card-bg);color:var(--text)}
+.dm-search:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light)}
+.dm-table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px;background:var(--card-bg)}
+.dm-table{width:100%;border-collapse:collapse;min-width:700px}
+.dm-table thead{position:sticky;top:0;z-index:2}
+.dm-table th{padding:8px 10px;font-size:.71rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;background:var(--bg);border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+.dm-table td{padding:0;border-bottom:1px solid var(--border);vertical-align:middle}
+.dm-table tr:last-child td{border-bottom:none}
+.dm-table tr.new-row td{background:#f5f7ff}
+.dm-table tr:hover td{background:#fafbff}
+.dm-table tr.new-row:hover td{background:#eef0ff}
+.cell-input{width:100%;padding:7px 9px;border:none;background:transparent;font-size:.8rem;font-family:inherit;color:var(--text);outline:none}
+.cell-input:focus{background:var(--primary-light)}
+.cell-datetime{display:flex;flex-direction:column;gap:2px;padding:4px 6px}
+.cell-date{width:100%;padding:4px 6px;border:1px solid var(--border);border-radius:5px;font-size:.76rem;font-family:inherit;background:white}
+.cell-date:focus{outline:none;border-color:var(--primary);background:var(--primary-light)}
+.cell-time{width:100%;padding:3px 6px;border:1px solid var(--border);border-radius:5px;font-size:.74rem;font-family:monospace;background:white;color:var(--text-muted)}
+.cell-time:focus{outline:none;border-color:var(--primary)}
+.cell-select{width:100%;padding:7px 9px;border:none;background:transparent;font-size:.8rem;font-family:inherit;color:var(--text);outline:none;cursor:pointer}
+.cell-select:focus{background:var(--primary-light)}
+.cell-color-wrap{display:flex;align-items:center;gap:7px;padding:5px 9px}
+.cell-color-swatch{width:18px;height:18px;border-radius:4px;border:1px solid var(--border);cursor:pointer;flex-shrink:0}
+.cell-checkbox{display:flex;align-items:center;justify-content:center;padding:8px}
+.cell-checkbox input{width:16px;height:16px;cursor:pointer;accent-color:var(--primary)}
+.cell-actions{display:flex;align-items:center;justify-content:center;gap:4px;padding:5px 7px}
+.btn-cell{width:26px;height:26px;border-radius:6px;border:1px solid var(--border);background:var(--card-bg);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-muted);transition:all .12s;flex-shrink:0}
+.btn-cell:hover{background:var(--bg);border-color:var(--border-dark)}
+.btn-cell.save{color:var(--success);border-color:#6ee7b7}
+.btn-cell.save:hover{background:var(--success-light)}
+.btn-cell.del{color:var(--danger);border-color:#fca5a5}
+.btn-cell.del:hover{background:var(--danger-light)}
+.dm-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 20px;color:var(--text-muted);gap:10px}
+.dm-empty-icon{font-size:2rem;opacity:.4}
+
+/* Ref grid */
+.ref-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:720px){.ref-grid{grid-template-columns:1fr}}
+.ref-card{background:var(--card-bg);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.ref-card-hdr{padding:10px 14px;background:var(--bg);border-bottom:1px solid var(--border);font-size:.78rem;font-weight:700;color:var(--text);display:flex;align-items:center;justify-content:space-between}
+
+/* Action bar */
+.settings-actions{flex-shrink:0;background:var(--card-bg);border-top:1px solid var(--border);padding:12px 32px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.save-status{font-size:.77rem;color:var(--text-muted)}
+.save-status.saved{color:var(--success)}
+.save-status.error{color:var(--danger)}
+.actions-right{display:flex;gap:8px}
+
+/* Buttons */
+.btn{padding:8px 14px;border:1px solid var(--border);border-radius:8px;background:var(--card-bg);font-size:.8rem;font-weight:500;cursor:pointer;font-family:inherit;transition:all .15s;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{background:var(--bg)}
+.btn.primary{background:var(--primary);color:white;border-color:var(--primary)}
+.btn.primary:hover{background:var(--primary-dark)}
+.btn.success{background:var(--success);color:white;border-color:var(--success)}
+.btn.success:hover{background:#059669}
+.btn.danger{color:var(--danger);border-color:#fca5a5}
+.btn.danger:hover{background:var(--danger-light)}
+.btn.sm{padding:5px 10px;font-size:.76rem;border-radius:7px}
+.btn.xs{padding:3px 8px;font-size:.72rem;border-radius:6px}
+
+/* Preview banner */
+.preview-banner{background:var(--primary-light);border-bottom:1px solid #c7d2fe;padding:8px 32px;font-size:.76rem;color:#3730a3;display:flex;align-items:center;gap:7px;flex-shrink:0}
+
+/* Toast */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--text);color:white;padding:10px 18px;border-radius:9px;font-size:.8rem;font-weight:500;z-index:9999;transition:transform .3s ease;pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.success{background:var(--success)}
+.toast.error{background:var(--danger)}
+
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:1000;display:none;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:white;border-radius:14px;padding:24px;max-width:360px;width:90%;box-shadow:var(--shadow-lg)}
+.modal h3{font-size:.95rem;font-weight:700;color:var(--text);margin-bottom:8px}
+.modal p{font-size:.82rem;color:var(--text-muted);line-height:1.5;margin-bottom:20px}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end}
 </style>
 </head>
 <body>
 
 <div class="load-bar" id="loadBar"></div>
-<div id="skeleton"><div class="sk-spinner"></div><span class="sk-label" id="skLabel"></span></div>
+<div id="skeleton"><div class="sk-spinner"></div></div>
 
 <nav class="navbar">
-  <button class="tab" data-id="dashboard"  onclick="go('dashboard')" >
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-    Dashboard
-  </button>
-  <button class="tab" data-id="kanban"     onclick="go('kanban')"    >
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="5" height="18" rx="1"/><rect x="10" y="3" width="5" height="12" rx="1"/><rect x="17" y="3" width="5" height="15" rx="1"/></svg>
-    Kanban
-  </button>
-  <button class="tab" data-id="gantt"      onclick="go('gantt')"     >
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/><rect x="3" y="4" width="8" height="4" rx="1" fill="currentColor" stroke="none"/><rect x="8" y="10" width="10" height="4" rx="1" fill="currentColor" stroke="none"/><rect x="5" y="16" width="6" height="4" rx="1" fill="currentColor" stroke="none"/></svg>
-    Gantt
-  </button>
-  <button class="tab" data-id="calendar"   onclick="go('calendar')"  >
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-    Calendar
-  </button>
-  <button class="tab" data-id="whiteboard" onclick="go('whiteboard')">
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="14" rx="2"/><line x1="3" y1="20" x2="21" y2="20"/><line x1="8" y1="17" x2="8" y2="20"/><line x1="16" y1="17" x2="16" y2="20"/></svg>
-    Whiteboard
-  </button>
+  <div class="app-brand">
+    <span class="app-brand-icon" id="appIcon">✦</span>
+    <span class="app-brand-name" id="appName">TaskFlow</span>
+  </div>
+  <div class="navbar-tabs" id="navTabs"></div>
+  <div class="navbar-right">
+    <button class="btn-icon-nav" id="btnSettings" onclick="toggleSettings()" title="Paramètres">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+    </button>
+  </div>
 </nav>
 
 <iframe id="frame" allow="clipboard-read; clipboard-write"></iframe>
 
-<script>
-const BASE = 'https://nic01asfr.github.io/Widgets-Grist/taskflow/';
+<div id="settingsOverlay">
+  <div class="preview-banner">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    Modifications appliquées en temps réel — sauvegardez pour persister dans Grist.
+  </div>
+  <div class="settings-layout">
+    <nav class="settings-nav">
+      <div class="settings-nav-title">Paramètres</div>
+      <button class="snav-item active" data-section="identity" onclick="showSection('identity')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>Identité</button>
+      <button class="snav-item" data-section="tabs" onclick="showSection('tabs')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg>Onglets</button>
+      <button class="snav-item" data-section="fields" onclick="showSection('fields')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="9" x2="9" y2="21"/></svg>Champs tâches</button>
+      <button class="snav-item" data-section="mapping" onclick="showSection('mapping')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 01-9 9"/></svg>Mapping colonnes</button>
+      <button class="snav-item" data-section="tables" onclick="showSection('tables')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h7"/></svg>Tables Grist</button>
+      <div class="snav-sep"></div>
+      <div class="snav-label">Données</div>
+      <button class="snav-item" data-section="data-tasks" onclick="showSection('data-tasks')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Tâches</button>
+      <button class="snav-item" data-section="data-projects" onclick="showSection('data-projects')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>Projets</button>
+      <button class="snav-item" data-section="data-team" onclick="showSection('data-team')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>Équipe</button>
+      <button class="snav-item" data-section="data-ref" onclick="showSection('data-ref')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>Référentiels</button>
+      <div class="snav-sep"></div>
+      <button class="snav-item" data-section="about" onclick="showSection('about')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>À propos</button>
+    </nav>
 
-const URLS = {
-  dashboard:  BASE + 'dashboard/?shell=1',
-  kanban:     BASE + 'kanban/?shell=1',
-  gantt:      BASE + 'gantt/?shell=1',
-  calendar:   BASE + 'calendar/?shell=1',
-  whiteboard: BASE + 'whiteboard/?shell=1',
+    <div class="settings-content">
+
+      <!-- IDENTITÉ -->
+      <div class="settings-section active" id="section-identity">
+        <h2>Identité de l'application</h2>
+        <p class="section-desc">Nom, icône et couleur principale affichés dans la barre de navigation.</p>
+        <div class="s-card">
+          <div class="s-card-title">✏️ Nom &amp; Icône</div>
+          <div class="s-row">
+            <label class="s-label">Nom de l'application</label>
+            <input class="s-input" id="cfgAppName" type="text" placeholder="TaskFlow" oninput="onCfgChange()"/>
+          </div>
+          <div class="s-row">
+            <label class="s-label">Icône</label>
+            <div class="emoji-row">
+              <span class="emoji-opt" data-emoji="✦" onclick="selectEmoji('✦')">✦</span>
+              <span class="emoji-opt" data-emoji="📋" onclick="selectEmoji('📋')">📋</span>
+              <span class="emoji-opt" data-emoji="🚀" onclick="selectEmoji('🚀')">🚀</span>
+              <span class="emoji-opt" data-emoji="⚡" onclick="selectEmoji('⚡')">⚡</span>
+              <span class="emoji-opt" data-emoji="🎯" onclick="selectEmoji('🎯')">🎯</span>
+              <span class="emoji-opt" data-emoji="🗂️" onclick="selectEmoji('🗂️')">🗂️</span>
+              <span class="emoji-opt" data-emoji="💡" onclick="selectEmoji('💡')">💡</span>
+              <span class="emoji-opt" data-emoji="🔧" onclick="selectEmoji('🔧')">🔧</span>
+              <input class="emoji-custom" id="cfgIconCustom" type="text" maxlength="4" placeholder="Autre…" oninput="onCustomEmoji()"/>
+            </div>
+          </div>
+        </div>
+        <div class="s-card">
+          <div class="s-card-title">🎨 Couleur principale</div>
+          <div class="s-row">
+            <div class="color-row">
+              <input type="color" class="s-input" id="cfgColorPicker" value="#4f46e5" oninput="onColorPick(this.value)"/>
+              <input type="text" class="color-preview" id="cfgColorHex" value="#4f46e5" maxlength="7" oninput="onColorHex(this.value)"/>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+            <button class="btn sm" onclick="applyPreset('#4f46e5')"><span style="width:12px;height:12px;border-radius:3px;background:#4f46e5;display:inline-block;margin-right:4px"></span>Indigo</button>
+            <button class="btn sm" onclick="applyPreset('#3e5de7')"><span style="width:12px;height:12px;border-radius:3px;background:#3e5de7;display:inline-block;margin-right:4px"></span>Bleu</button>
+            <button class="btn sm" onclick="applyPreset('#0891b2')"><span style="width:12px;height:12px;border-radius:3px;background:#0891b2;display:inline-block;margin-right:4px"></span>Cyan</button>
+            <button class="btn sm" onclick="applyPreset('#059669')"><span style="width:12px;height:12px;border-radius:3px;background:#059669;display:inline-block;margin-right:4px"></span>Vert</button>
+            <button class="btn sm" onclick="applyPreset('#d97706')"><span style="width:12px;height:12px;border-radius:3px;background:#d97706;display:inline-block;margin-right:4px"></span>Ambre</button>
+            <button class="btn sm" onclick="applyPreset('#dc2626')"><span style="width:12px;height:12px;border-radius:3px;background:#dc2626;display:inline-block;margin-right:4px"></span>Rouge</button>
+            <button class="btn sm" onclick="applyPreset('#7c3aed')"><span style="width:12px;height:12px;border-radius:3px;background:#7c3aed;display:inline-block;margin-right:4px"></span>Violet</button>
+            <button class="btn sm" onclick="applyPreset('#0f172a')"><span style="width:12px;height:12px;border-radius:3px;background:#0f172a;display:inline-block;margin-right:4px"></span>Slate</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ONGLETS -->
+      <div class="settings-section" id="section-tabs">
+        <h2>Onglets de navigation</h2>
+        <p class="section-desc">Ajoutez, renommez, réordonnez ou supprimez les onglets. Chaque onglet peut pointer vers une URL custom.</p>
+        <div class="s-card">
+          <div class="s-card-title">
+            <span>📑 Onglets</span>
+            <button class="btn success xs" onclick="addTab()">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Ajouter</button>
+          </div>
+          <div class="tabs-editor" id="tabsEditor"></div>
+          <p style="font-size:.72rem;color:var(--text-light);margin-top:12px">Les onglets sans URL utilisent les vues intégrées (dashboard, kanban, gantt, calendar, whiteboard).</p>
+        </div>
+      </div>
+
+      <!-- CHAMPS TÂCHES -->
+      <div class="settings-section" id="section-fields">
+        <h2>Champs des tâches</h2>
+        <p class="section-desc">Configurez les colonnes affichées dans le gestionnaire de tâches. Les champs système ne peuvent pas être supprimés.</p>
+        <div class="s-card">
+          <div class="s-card-title">
+            <span>🗂️ Champs système</span>
+          </div>
+          <div class="fields-editor" id="sysFieldsList"></div>
+        </div>
+        <div class="s-card">
+          <div class="s-card-title">
+            <span>➕ Champs personnalisés</span>
+            <button class="btn success xs" onclick="addCustomField()">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Ajouter un champ</button>
+          </div>
+          <div class="fields-editor" id="customFieldsList"></div>
+          <p style="font-size:.72rem;color:var(--text-light);margin-top:10px" id="customFieldsHint"></p>
+        </div>
+      </div>
+
+      <!-- MAPPING -->
+      <div class="settings-section" id="section-mapping">
+        <h2>Mapping des colonnes</h2>
+        <p class="section-desc">Associez les colonnes Grist aux champs attendus par TaskFlow.</p>
+        <div class="s-card">
+          <div class="s-card-title">📋 Table Tâches</div>
+          <table class="mapping-table"><thead><tr><th>Champ</th><th>Colonne Grist</th><th style="width:80px">Type</th></tr></thead>
+          <tbody id="mappingTasksBody"></tbody></table>
+        </div>
+        <div class="s-card">
+          <div class="s-card-title">📁 Table Projets</div>
+          <table class="mapping-table"><thead><tr><th>Champ</th><th>Colonne Grist</th><th style="width:80px">Type</th></tr></thead>
+          <tbody id="mappingProjectsBody"></tbody></table>
+        </div>
+        <div class="s-card">
+          <div class="s-card-title">👥 Table Équipe</div>
+          <table class="mapping-table"><thead><tr><th>Champ</th><th>Colonne Grist</th><th style="width:80px">Type</th></tr></thead>
+          <tbody id="mappingTeamBody"></tbody></table>
+        </div>
+      </div>
+
+      <!-- TABLES -->
+      <div class="settings-section" id="section-tables">
+        <h2>Noms des tables Grist</h2>
+        <p class="section-desc">Noms exacts des tables (sensible à la casse).</p>
+        <div class="s-card">
+          <div class="s-card-title">🗃️ Tables</div>
+          <div class="s-row"><label class="s-label">Tâches</label><input class="s-input" id="cfgTableTasks" type="text" placeholder="Tasks" oninput="onCfgChange()"/></div>
+          <div class="s-row"><label class="s-label">Projets</label><input class="s-input" id="cfgTableProjects" type="text" placeholder="Projects" oninput="onCfgChange()"/></div>
+          <div class="s-row"><label class="s-label">Équipe</label><input class="s-input" id="cfgTableTeam" type="text" placeholder="Team" oninput="onCfgChange()"/></div>
+        </div>
+      </div>
+
+      <!-- DATA TÂCHES -->
+      <div class="settings-section" id="section-data-tasks">
+        <h2>Gestion des tâches</h2>
+        <p class="section-desc">Créez, modifiez et supprimez les tâches. Chaque modification est écrite dans Grist.</p>
+        <div id="dmTasksContainer"></div>
+      </div>
+
+      <!-- DATA PROJETS -->
+      <div class="settings-section" id="section-data-projects">
+        <h2>Gestion des projets</h2>
+        <p class="section-desc">Gérez vos projets : nom, couleur, statut actif.</p>
+        <div id="dmProjectsContainer"></div>
+      </div>
+
+      <!-- DATA ÉQUIPE -->
+      <div class="settings-section" id="section-data-team">
+        <h2>Gestion de l'équipe</h2>
+        <p class="section-desc">Ajoutez ou modifiez les membres.</p>
+        <div id="dmTeamContainer"></div>
+      </div>
+
+      <!-- RÉFÉRENTIELS -->
+      <div class="settings-section" id="section-data-ref">
+        <h2>Référentiels</h2>
+        <p class="section-desc">Gérez les valeurs des statuts, priorités et types. Vous pouvez ajouter, modifier, réordonner ou supprimer chaque valeur.</p>
+        <div class="ref-grid" id="dmRefContainer"></div>
+      </div>
+
+      <!-- À PROPOS -->
+      <div class="settings-section" id="section-about">
+        <h2>À propos de TaskFlow</h2>
+        <p class="section-desc">Widget de gestion de tâches multi-vues pour Grist.</p>
+        <div class="s-card">
+          <div class="s-card-title">ℹ️ Informations</div>
+          <div style="display:flex;flex-direction:column;gap:10px;font-size:.82rem;color:var(--text-muted)">
+            <div><strong style="color:var(--text)">TaskFlow</strong> — widget custom Grist multi-vues</div>
+            <div>Vues : Dashboard · Kanban · Gantt · Calendrier · Whiteboard</div>
+            <div><a href="https://github.com/alkazzhard/Widgets-Grist2" target="_blank" style="color:var(--primary);text-decoration:none">⟶ alkazzhard/Widgets-Grist2</a></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="settings-actions">
+    <span class="save-status" id="saveStatus">–</span>
+    <div class="actions-right">
+      <button class="btn danger" onclick="resetDefaults()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>Réinitialiser</button>
+      <button class="btn" onclick="toggleSettings()">Fermer</button>
+      <button class="btn primary" onclick="saveSettings()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13"/><polyline points="7 3 7 8 15 8"/></svg>Sauvegarder</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal">
+    <h3 id="confirmTitle">Confirmer</h3>
+    <p id="confirmMsg"></p>
+    <div class="modal-actions">
+      <button class="btn" onclick="confirmResolve(false)">Annuler</button>
+      <button class="btn danger" id="confirmOkBtn" onclick="confirmResolve(true)">Supprimer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+/* ══════════════ BUILT-IN URLS ══════════════ */
+const BUILTIN_URLS = {
+  dashboard:  'https://alkazzhard.github.io/Widgets-Grist2/taskflow/dashboard/?shell=1',
+  kanban:     'https://alkazzhard.github.io/Widgets-Grist2/taskflow/kanban/?shell=1',
+  gantt:      'https://alkazzhard.github.io/Widgets-Grist2/taskflow/gantt/?shell=1',
+  calendar:   'https://alkazzhard.github.io/Widgets-Grist2/taskflow/calendar/?shell=1',
+  whiteboard: 'https://alkazzhard.github.io/Widgets-Grist2/taskflow/whiteboard/?shell=1',
 };
 
-const frame    = document.getElementById('frame');
-const loadBar  = document.getElementById('loadBar');
-const skeleton = document.getElementById('skeleton');
-const skLabel  = document.getElementById('skLabel');
-const LABELS   = { dashboard:'Dashboard', kanban:'Kanban', gantt:'Gantt', calendar:'Calendar', whiteboard:'Whiteboard' };
+/* ══════════════ DEFAULT CONFIG ══════════════ */
+const SYS_FIELDS = [
+  {field:'titre',       label:'Titre',         type:'text',   required:true,  col:'titre'},
+  {field:'statut',      label:'Statut',         type:'status', required:true,  col:'statut'},
+  {field:'priorite',    label:'Priorité',       type:'priority',required:false, col:'priorite'},
+  {field:'type',        label:'Type',           type:'type',   required:false, col:'type'},
+  {field:'dateDebut',   label:'Date début',     type:'datetime',required:false, col:'dateDebut'},
+  {field:'dateEcheance',label:'Date échéance',  type:'datetime',required:false, col:'dateEcheance'},
+  {field:'progression', label:'Progression (%)',type:'number', required:false, col:'progression'},
+  {field:'projet',      label:'Projet',         type:'ref',    required:false, col:'projet'},
+  {field:'description', label:'Description',    type:'text',   required:false, col:'description'},
+];
+
+const DEFAULT_CONFIG = {
+  appName:'TaskFlow', appIcon:'✦', primary:'#4f46e5',
+  tables:{ tasks:'Tasks', projects:'Projects', team:'Team' },
+  tabs:[
+    {id:'dashboard', label:'Dashboard',  icon:'▦', url:'', visible:true},
+    {id:'kanban',    label:'Kanban',     icon:'⊟', url:'', visible:true},
+    {id:'gantt',     label:'Gantt',      icon:'≡', url:'', visible:true},
+    {id:'calendar',  label:'Calendrier', icon:'▣', url:'', visible:true},
+    {id:'whiteboard',label:'Whiteboard', icon:'▭', url:'', visible:true},
+  ],
+  customFields:[],
+  mapping:{ tasks:[], projects:[], team:[] },
+  statuses:[
+    {key:'todo',       label:'À faire',  color:'#64748b'},
+    {key:'inprogress', label:'En cours', color:'#3b82f6'},
+    {key:'review',     label:'En revue', color:'#f59e0b'},
+    {key:'done',       label:'Terminé',  color:'#10b981'},
+  ],
+  priorities:[
+    {key:'1', label:'Critique', color:'#ef4444'},
+    {key:'2', label:'Haute',    color:'#f59e0b'},
+    {key:'3', label:'Moyenne',  color:'#3b82f6'},
+    {key:'4', label:'Basse',    color:'#64748b'},
+  ],
+  types:[
+    {key:'tache',   label:'Tâche',   color:'#3b82f6'},
+    {key:'jalon',   label:'Jalon',   color:'#f59e0b'},
+    {key:'reunion', label:'Réunion', color:'#10b981'},
+  ],
+};
+
+/* ══════════════ STATE ══════════════ */
+let cfg        = deepClone(DEFAULT_CONFIG);
+let gristReady = false;
+let settingsOpen = false;
 let current    = null;
+let isDirty    = false;
+let tasks=[], projects=[], team=[];
+const _pending = {tasks:{}, projects:{}, team:{}};
 
-// ── Transparent Grist relay ───────────────────────────────────────
-// The widgets inside the iframe need to talk to Grist (our parent).
-// We relay messages transparently in both directions:
-//   child  → window.parent  (their Grist API calls)
-//   parent → child          (Grist responses & data pushes)
-window.addEventListener('message', event => {
-  if (event.source === frame.contentWindow) {
-    // Child widget → Grist
-    window.parent.postMessage(event.data, '*');
-  } else if (event.source !== window.self) {
-    // Grist → child widget
-    try { frame.contentWindow?.postMessage(event.data, '*'); } catch (_) {}
+const frame   = document.getElementById('frame');
+const loadBar = document.getElementById('loadBar');
+const skeleton= document.getElementById('skeleton');
+
+/* ══════════════ UTILS ══════════════ */
+function deepClone(o){return JSON.parse(JSON.stringify(o));}
+function esc(t){if(t==null)return'';const d=document.createElement('div');d.textContent=String(t);return d.innerHTML;}
+function deepMerge(base,over){
+  if(typeof over!=='object'||over===null)return over??base;
+  const r={...base};
+  for(const k of Object.keys(over)){
+    if(k in base&&typeof base[k]==='object'&&!Array.isArray(base[k]))r[k]=deepMerge(base[k],over[k]);
+    else r[k]=over[k];
   }
-});
+  return r;
+}
+function tsToDatetime(ts){
+  if(!ts)return{date:'',time:''};
+  const d=new Date(ts*1000);
+  return{date:d.toISOString().split('T')[0],time:d.toTimeString().slice(0,5)};
+}
+function datetimeToTs(date,time){
+  if(!date)return null;
+  const s=time?`${date}T${time}:00`:`${date}T00:00:00`;
+  const d=new Date(s);
+  return isNaN(d)?null:Math.floor(d.getTime()/1000);
+}
+function nextTmpId(){return'tmp_'+Date.now()+'_'+Math.random().toString(36).slice(2,6);}
+function uid(){return Math.random().toString(36).slice(2,8);}
+function darken(hex,pct){
+  let r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  r=Math.max(0,Math.round(r*(1-pct/100)));g=Math.max(0,Math.round(g*(1-pct/100)));b=Math.max(0,Math.round(b*(1-pct/100)));
+  return'#'+[r,g,b].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+function getAllFields(){return[...SYS_FIELDS,...(cfg.customFields||[])];}
 
-// ── Navigation ────────────────────────────────────────────────────
-function go(id) {
-  if (id === current) return;
-  current = id;
-
-  // Highlight active tab
-  document.querySelectorAll('.tab').forEach(t =>
-    t.classList.toggle('active', t.dataset.id === id)
-  );
-
-  // Masquer l'iframe immédiatement, afficher le skeleton
-  frame.classList.remove('visible');
-  skLabel.textContent = 'Chargement ' + LABELS[id] + '…';
-  skeleton.classList.add('visible');
-  loadBar.classList.add('loading');
-
-  frame.onload = () => {
-    loadBar.classList.remove('loading');
-    skeleton.classList.remove('visible');
-    frame.classList.add('visible');
-  };
-
-  frame.src = URLS[id];
+/* ══════════════ CONFIRM / TOAST ══════════════ */
+let _cr=null;
+function confirmResolve(ok){document.getElementById('confirmModal').classList.remove('open');if(_cr)_cr(ok);}
+function confirm2(title,msg,okLabel='Supprimer'){
+  return new Promise(res=>{_cr=res;document.getElementById('confirmTitle').textContent=title;document.getElementById('confirmMsg').textContent=msg;document.getElementById('confirmOkBtn').textContent=okLabel;document.getElementById('confirmModal').classList.add('open');});
+}
+let _tt=null;
+function showToast(msg,type=''){
+  const el=document.getElementById('toast');el.textContent=msg;el.className='toast'+(type?' '+type:'');
+  void el.offsetWidth;el.classList.add('show');clearTimeout(_tt);_tt=setTimeout(()=>el.classList.remove('show'),2800);
 }
 
-// ── Init ──────────────────────────────────────────────────────────
-// Register this shell widget with Grist (minimal — only for relay to work)
-grist.ready({ requiredAccess: 'full' });
+/* ══════════════ GRIST RELAY ══════════════ */
+window.addEventListener('message',ev=>{
+  if(ev.source===frame.contentWindow)window.parent.postMessage(ev.data,'*');
+  else if(ev.source!==window.self)try{frame.contentWindow?.postMessage(ev.data,'*');}catch(_){}
+});
 
-// Default view
-go('dashboard');
+/* ══════════════ NAV ══════════════ */
+function renderNavTabs(){
+  document.getElementById('navTabs').innerHTML=cfg.tabs.filter(t=>t.visible).map(t=>`
+    <button class="tab${current===t.id?' active':''}" data-id="${t.id}" onclick="go('${t.id}')">
+      <span>${t.icon||''}</span><span class="tab-label">${esc(t.label)}</span>
+    </button>`).join('');
+}
+function go(id){
+  if(settingsOpen)closeSettings();
+  const tab=cfg.tabs.find(t=>t.id===id);
+  if(!tab)return;
+  current=id;
+  renderNavTabs();
+  frame.classList.remove('visible');
+  skeleton.classList.add('visible');
+  loadBar.classList.add('loading');
+  frame.onload=()=>{loadBar.classList.remove('loading');skeleton.classList.remove('visible');frame.classList.add('visible');};
+  const url=tab.url||(BUILTIN_URLS[id]||'');
+  frame.src=url||'about:blank';
+}
+
+/* ══════════════ SETTINGS ══════════════ */
+function toggleSettings(){settingsOpen?closeSettings():openSettings();}
+function openSettings(){
+  settingsOpen=true;
+  document.getElementById('settingsOverlay').classList.add('open');
+  document.getElementById('btnSettings').classList.add('active');
+  frame.classList.remove('visible');
+  loadDataIfNeeded();
+  populateSettingsUI();
+}
+function closeSettings(){
+  settingsOpen=false;
+  document.getElementById('settingsOverlay').classList.remove('open');
+  document.getElementById('btnSettings').classList.remove('active');
+  if(current)frame.classList.add('visible');
+}
+function showSection(id){
+  document.querySelectorAll('.settings-section').forEach(s=>s.classList.toggle('active',s.id==='section-'+id));
+  document.querySelectorAll('.snav-item').forEach(b=>b.classList.toggle('active',b.dataset.section===id));
+  if(id==='data-tasks')renderDmTasks();
+  if(id==='data-projects')renderDmProjects();
+  if(id==='data-team')renderDmTeam();
+  if(id==='data-ref')renderDmRef();
+  if(id==='fields')renderFieldsEditor();
+  if(id==='tabs')renderTabsEditor();
+}
+
+/* ══════════════ LOAD DATA ══════════════ */
+async function loadDataIfNeeded(){
+  if(!gristReady)return;
+  try{
+    const conv=d=>{if(!d||Array.isArray(d))return d||[];const c=Object.keys(d);if(!c.length)return[];const n=d[c[0]]?.length||0,r=[];for(let i=0;i<n;i++){const rec={};c.forEach(k=>rec[k]=d[k][i]);r.push(rec);}return r;};
+    const[td,pd,md]=await Promise.all([grist.docApi.fetchTable(cfg.tables.tasks),grist.docApi.fetchTable(cfg.tables.projects),grist.docApi.fetchTable(cfg.tables.team)]);
+    tasks=conv(td);projects=conv(pd);team=conv(md);
+  }catch(e){console.warn('loadData',e);}
+}
+
+/* ══════════════ POPULATE UI ══════════════ */
+function populateSettingsUI(){
+  document.getElementById('cfgAppName').value=cfg.appName;
+  document.getElementById('cfgIconCustom').value='';
+  document.getElementById('cfgColorPicker').value=cfg.primary;
+  document.getElementById('cfgColorHex').value=cfg.primary;
+  document.getElementById('cfgTableTasks').value=cfg.tables.tasks;
+  document.getElementById('cfgTableProjects').value=cfg.tables.projects;
+  document.getElementById('cfgTableTeam').value=cfg.tables.team;
+  syncEmojiPicker(cfg.appIcon);
+  applyThemePreview(cfg.primary);
+  renderMappingTable('tasks','mappingTasksBody');
+  renderMappingTable('projects','mappingProjectsBody');
+  renderMappingTable('team','mappingTeamBody');
+  markClean();
+}
+
+/* ══════════════ TABS EDITOR ══════════════ */
+function renderTabsEditor(){
+  const el=document.getElementById('tabsEditor');
+  if(!el)return;
+  el.innerHTML=cfg.tabs.map((t,i)=>`
+    <div class="tab-edit-row" data-tab-id="${t.id}">
+      <span class="ref-drag" title="Réordonner">⠿</span>
+      <input class="tab-icon-input" value="${esc(t.icon||'')}" placeholder="🔷" maxlength="4"
+        oninput="updateTabField('${t.id}','icon',this.value)"/>
+      <input class="tab-label-input" value="${esc(t.label)}" placeholder="Nom de l'onglet"
+        oninput="updateTabField('${t.id}','label',this.value)"/>
+      <input class="tab-url-input" value="${esc(t.url||'')}" placeholder="URL (vide = vue intégrée)"
+        oninput="updateTabField('${t.id}','url',this.value)"/>
+      <label class="toggle" title="${t.visible?'Masquer':'Afficher'}">
+        <input type="checkbox" ${t.visible?'checked':''} onchange="updateTabField('${t.id}','visible',this.checked)"/>
+        <span class="toggle-slider"></span>
+      </label>
+      ${SYS_FIELDS.map(f=>f.field).includes(t.id)||BUILTIN_URLS[t.id]?'':
+        `<button class="btn-cell del" onclick="deleteTab('${t.id}')" title="Supprimer">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
+        </button>`}
+    </div>`).join('');
+  setupDragDrop(el,'tab-edit-row',reorderTabs);
+}
+function updateTabField(id,field,value){
+  const t=cfg.tabs.find(x=>x.id===id);if(!t)return;
+  t[field]=value;markDirty();
+  if(field==='label'||field==='visible'||field==='icon')renderNavTabs();
+}
+function addTab(){
+  const id='tab_'+uid();
+  cfg.tabs.push({id,label:'Nouveau',icon:'🔷',url:'',visible:true});
+  markDirty();renderTabsEditor();renderNavTabs();
+  setTimeout(()=>{const el=document.querySelector(`.tab-edit-row[data-tab-id="${id}"] .tab-label-input`);if(el){el.focus();el.select();}},60);
+}
+async function deleteTab(id){
+  const ok=await confirm2('Supprimer cet onglet ?','Il sera retiré de la navigation.','Supprimer');
+  if(!ok)return;
+  cfg.tabs=cfg.tabs.filter(t=>t.id!==id);
+  markDirty();renderTabsEditor();renderNavTabs();
+  if(current===id){const first=cfg.tabs.find(t=>t.visible);if(first)go(first.id);}
+}
+function reorderTabs(from,to){
+  const t=cfg.tabs.splice(from,1)[0];cfg.tabs.splice(to,0,t);
+  markDirty();renderNavTabs();
+}
+
+/* ══════════════ FIELDS EDITOR ══════════════ */
+function renderFieldsEditor(){
+  // System fields (read-only labels, can toggle visibility)
+  document.getElementById('sysFieldsList').innerHTML=SYS_FIELDS.map(f=>`
+    <div class="field-row">
+      <span class="badge-sys">système</span>
+      <input class="field-key" value="${esc(f.field)}" disabled style="opacity:.5"/>
+      <input class="field-label" value="${esc(f.label)}" placeholder="Libellé affiché"
+        oninput="updateSysFieldLabel('${f.field}',this.value)"/>
+      <span class="field-type" style="padding:5px 8px;background:var(--bg);border-radius:6px;border:1px solid var(--border);font-size:.75rem;color:var(--text-muted)">${f.type}</span>
+    </div>`).join('')||'<p style="font-size:.8rem;color:var(--text-muted);padding:8px 0">Aucun champ système.</p>';
+
+  // Custom fields
+  const cfs=cfg.customFields||[];
+  document.getElementById('customFieldsList').innerHTML=cfs.map((f,i)=>`
+    <div class="field-row" data-field-id="${f.id}">
+      <span class="ref-drag">⠿</span>
+      <input class="field-key" value="${esc(f.field)}" placeholder="cle_colonne"
+        oninput="updateCustomField('${f.id}','field',this.value)"/>
+      <input class="field-label" value="${esc(f.label)}" placeholder="Libellé"
+        oninput="updateCustomField('${f.id}','label',this.value)"/>
+      <select class="field-type" onchange="updateCustomField('${f.id}','type',this.value)">
+        ${['text','number','date','datetime','boolean','select'].map(t=>`<option value="${t}" ${f.type===t?'selected':''}>${t}</option>`).join('')}
+      </select>
+      <label class="field-req"><input type="checkbox" ${f.required?'checked':''} onchange="updateCustomField('${f.id}','required',this.checked)"/>Requis</label>
+      <button class="btn-cell del" onclick="deleteCustomField('${f.id}')" title="Supprimer">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
+      </button>
+    </div>`).join('');
+  document.getElementById('customFieldsHint').textContent=cfs.length?`${cfs.length} champ${cfs.length>1?'s':''} personnalisé${cfs.length>1?'s':''}. Ces champs apparaissent dans le gestionnaire de tâches.`:'Aucun champ personnalisé. Cliquez sur "Ajouter un champ" pour en créer un.';
+  setupDragDrop(document.getElementById('customFieldsList'),'field-row',reorderCustomFields);
+}
+function updateSysFieldLabel(field,val){
+  const f=SYS_FIELDS.find(x=>x.field===field);if(f){f.label=val;markDirty();}
+}
+function updateCustomField(id,prop,val){
+  const f=(cfg.customFields||[]).find(x=>x.id===id);if(!f)return;
+  f[prop]=val;markDirty();
+}
+function addCustomField(){
+  if(!cfg.customFields)cfg.customFields=[];
+  const id=uid();
+  cfg.customFields.push({id,field:'champ_'+id.slice(0,4),label:'Nouveau champ',type:'text',required:false});
+  markDirty();renderFieldsEditor();
+  setTimeout(()=>{const el=document.querySelector(`.field-row[data-field-id="${id}"] .field-key`);if(el){el.focus();el.select();}},60);
+}
+async function deleteCustomField(id){
+  const ok=await confirm2('Supprimer ce champ ?','Les données existantes dans Grist ne seront pas supprimées.','Supprimer');
+  if(!ok)return;
+  cfg.customFields=(cfg.customFields||[]).filter(f=>f.id!==id);
+  markDirty();renderFieldsEditor();
+}
+function reorderCustomFields(from,to){
+  const f=cfg.customFields.splice(from,1)[0];cfg.customFields.splice(to,0,f);markDirty();
+}
+
+/* ══════════════ MAPPING ══════════════ */
+function renderMappingTable(table,bodyId){
+  const rows=cfg.mapping[table]||[];
+  document.getElementById(bodyId).innerHTML=rows.length?rows.map(row=>`
+    <tr>
+      <td><div class="mapping-concept">${esc(row.label)}</div><div class="mapping-desc">${esc(row.desc||'')}</div></td>
+      <td><input class="s-input" style="padding:5px 9px;font-size:.8rem" value="${esc(row.col)}"
+        oninput="updateMapping('${table}','${row.field}',this.value)"/></td>
+      <td><span class="${row.required?'badge-req':'badge-opt'}">${row.required?'Requis':'Optionnel'}</span></td>
+    </tr>`).join(''):
+    `<tr><td colspan="3" style="padding:12px 10px;font-size:.8rem;color:var(--text-muted)">Aucun mapping configuré.</td></tr>`;
+}
+function updateMapping(table,field,val){const r=(cfg.mapping[table]||[]).find(x=>x.field===field);if(r){r.col=val;markDirty();}}
+
+/* ══════════════ COLORS / IDENTITY ══════════════ */
+function onColorPick(hex){cfg.primary=hex;document.getElementById('cfgColorHex').value=hex;applyThemePreview(hex);markDirty();}
+function onColorHex(val){if(/^#[0-9a-fA-F]{6}$/.test(val)){cfg.primary=val;document.getElementById('cfgColorPicker').value=val;applyThemePreview(val);markDirty();}}
+function applyPreset(hex){cfg.primary=hex;document.getElementById('cfgColorPicker').value=hex;document.getElementById('cfgColorHex').value=hex;applyThemePreview(hex);markDirty();}
+function applyThemePreview(hex){
+  const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  document.documentElement.style.setProperty('--primary',hex);
+  document.documentElement.style.setProperty('--primary-dark',darken(hex,15));
+  document.documentElement.style.setProperty('--primary-light',`rgba(${r},${g},${b},0.12)`);
+  document.getElementById('appName').style.color=hex;
+}
+function selectEmoji(e){cfg.appIcon=e;document.getElementById('appIcon').textContent=e;syncEmojiPicker(e);markDirty();}
+function onCustomEmoji(){const v=document.getElementById('cfgIconCustom').value.trim();if(v){cfg.appIcon=v;document.getElementById('appIcon').textContent=v;markDirty();}}
+function syncEmojiPicker(icon){document.querySelectorAll('.emoji-opt').forEach(el=>el.classList.toggle('selected',el.dataset.emoji===icon));}
+function onCfgChange(){
+  cfg.appName=document.getElementById('cfgAppName').value||'TaskFlow';
+  cfg.tables.tasks=document.getElementById('cfgTableTasks').value||'Tasks';
+  cfg.tables.projects=document.getElementById('cfgTableProjects').value||'Projects';
+  cfg.tables.team=document.getElementById('cfgTableTeam').value||'Team';
+  document.getElementById('appName').textContent=cfg.appName;
+  markDirty();
+}
+function applyFullConfig(){
+  document.getElementById('appName').textContent=cfg.appName;
+  document.getElementById('appIcon').textContent=cfg.appIcon;
+  applyThemePreview(cfg.primary);
+  renderNavTabs();
+}
+function markDirty(){isDirty=true;const s=document.getElementById('saveStatus');s.textContent='● Modifications non sauvegardées';s.className='save-status';}
+function markClean(){isDirty=false;const s=document.getElementById('saveStatus');s.textContent='✓ Sauvegardé';s.className='save-status saved';}
+
+/* ══════════════ DRAG & DROP (simple) ══════════════ */
+function setupDragDrop(container,rowClass,onReorder){
+  if(!container)return;
+  let dragIdx=null;
+  container.querySelectorAll('.'+rowClass).forEach((row,i)=>{
+    row.draggable=true;
+    row.addEventListener('dragstart',()=>{dragIdx=i;row.style.opacity='.5';});
+    row.addEventListener('dragend',()=>{row.style.opacity='';dragIdx=null;});
+    row.addEventListener('dragover',e=>{e.preventDefault();});
+    row.addEventListener('drop',e=>{
+      e.preventDefault();
+      if(dragIdx===null||dragIdx===i)return;
+      onReorder(dragIdx,i);
+      dragIdx=null;
+    });
+  });
+}
+
+/* ══════════════ RÉFÉRENTIELS EDITOR ══════════════ */
+function renderDmRef(){
+  const ctr=document.getElementById('dmRefContainer');
+  ctr.innerHTML=`
+    ${refEditorCard('Statuts de tâche','statuses','cfg.statuses')}
+    ${refEditorCard('Priorités','priorities','cfg.priorities')}
+    ${refEditorCard('Types de tâche','types','cfg.types')}
+    <div class="s-card" style="grid-column:1/-1;padding:14px 18px">
+      <p style="font-size:.8rem;color:var(--text-muted);line-height:1.6">
+        Modifier les <strong>libellés</strong> change uniquement l'affichage.<br>
+        Modifier les <strong>clés</strong> nécessite de mettre à jour les données Grist en conséquence.<br>
+        Vous pouvez <strong>ajouter</strong> de nouvelles valeurs et <strong>supprimer</strong> celles inutilisées.
+      </p>
+    </div>`;
+}
+function refEditorCard(title,refKey,_){
+  const arr=cfg[refKey]||[];
+  const items=arr.map((o,i)=>`
+    <div class="ref-row" data-ref="${refKey}" data-idx="${i}">
+      <span class="ref-drag">⠿</span>
+      <div class="ref-dot" style="background:${o.color}" onclick="this.nextElementSibling.click()"></div>
+      <input type="color" class="ref-color-input" value="${o.color}"
+        oninput="updateRef('${refKey}',${i},'color',this.value);this.previousElementSibling.style.background=this.value"/>
+      <input class="ref-key-input" value="${esc(o.key)}" placeholder="clé"
+        oninput="updateRef('${refKey}',${i},'key',this.value)"/>
+      <input class="ref-label-input" value="${esc(o.label)}" placeholder="Libellé"
+        oninput="updateRef('${refKey}',${i},'label',this.value)"/>
+      <button class="btn xs danger" onclick="deleteRef('${refKey}',${i})" title="Supprimer">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>`).join('');
+  return`<div class="ref-card">
+    <div class="ref-card-hdr">
+      <span>${title}</span>
+      <button class="btn success xs" onclick="addRef('${refKey}')">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Ajouter</button>
+    </div>
+    <div class="ref-editor" id="refEditor_${refKey}">${items||'<p style="padding:12px 14px;font-size:.8rem;color:var(--text-muted)">Aucune valeur.</p>'}</div>
+  </div>`;
+}
+function updateRef(refKey,idx,prop,val){if(cfg[refKey]&&cfg[refKey][idx]){cfg[refKey][idx][prop]=val;markDirty();}}
+function addRef(refKey){
+  if(!cfg[refKey])cfg[refKey]=[];
+  cfg[refKey].push({key:'val_'+uid().slice(0,4),label:'Nouvelle valeur',color:'#94a3b8'});
+  markDirty();renderDmRef();
+}
+async function deleteRef(refKey,idx){
+  const ok=await confirm2('Supprimer cette valeur ?','Les tâches utilisant cette valeur ne seront pas modifiées.','Supprimer');
+  if(!ok)return;
+  cfg[refKey].splice(idx,1);markDirty();renderDmRef();
+}
+
+/* ══════════════ DATA MANAGER — TÂCHES ══════════════ */
+function renderDmTasks(){
+  const ctr=document.getElementById('dmTasksContainer');
+  const search=(ctr.querySelector('.dm-search')||{value:''}).value.toLowerCase();
+  const visFields=getAllFields();
+  const rows=tasks.filter(t=>!search||(t.titre||'').toLowerCase().includes(search));
+  rows.sort((a,b)=>String(b.id).localeCompare(String(a.id)));
+
+  const headers=visFields.map(f=>`<th>${esc(f.label)}</th>`).join('')+'<th style="width:72px;text-align:center">Actions</th>';
+
+  const tbody=rows.map(t=>{
+    const isNew=String(t.id).startsWith('tmp_');
+    const cells=visFields.map(f=>renderTaskCell(t,f)).join('');
+    return`<tr class="${isNew?'new-row':''}" data-id="${t.id}">
+      ${cells}
+      <td class="cell-actions">
+        <button class="btn-cell save" onclick="saveRow('tasks','${t.id}')" title="Sauvegarder">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></button>
+        <button class="btn-cell del" onclick="deleteRow('tasks','${t.id}')" title="Supprimer">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
+      </td></tr>`;
+  }).join('');
+
+  ctr.innerHTML=`
+    <div class="dm-toolbar">
+      <div class="dm-search-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input class="dm-search" placeholder="Rechercher…" value="${esc(search)}" oninput="renderDmTasks()"/>
+      </div>
+      <button class="btn success sm" onclick="addRow('tasks')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Nouvelle tâche</button>
+      <button class="btn sm" onclick="loadDataIfNeeded().then(()=>renderDmTasks())">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>Actualiser</button>
+    </div>
+    <div class="dm-table-wrap">
+      <table class="dm-table">
+        <thead><tr>${headers}</tr></thead>
+        <tbody>${tbody||'<tr><td colspan="20"><div class="dm-empty"><div class="dm-empty-icon">📋</div><p>Aucune tâche</p></div></td></tr>'}</tbody>
+      </table>
+    </div>
+    <div style="margin-top:8px;font-size:.72rem;color:var(--text-light)">${tasks.length} tâche${tasks.length>1?'s':''} au total</div>`;
+}
+
+function renderTaskCell(t,f){
+  const id=t.id,fid=f.field;
+  switch(f.type){
+    case'status':return`<td><select class="cell-select" onchange="patchRow('tasks','${id}','${fid}',this.value)">
+      ${(cfg.statuses||[]).map(s=>`<option value="${s.key}" ${(t[fid]||'todo')===s.key?'selected':''}>${esc(s.label)}</option>`).join('')}
+    </select></td>`;
+    case'priority':return`<td><select class="cell-select" onchange="patchRow('tasks','${id}','${fid}',this.value)">
+      ${(cfg.priorities||[]).map(p=>`<option value="${p.key}" ${String(t[fid]||'3')===p.key?'selected':''}>${esc(p.label)}</option>`).join('')}
+    </select></td>`;
+    case'type':return`<td><select class="cell-select" onchange="patchRow('tasks','${id}','${fid}',this.value)">
+      ${(cfg.types||[]).map(tp=>`<option value="${tp.key}" ${(t[fid]||'tache')===tp.key?'selected':''}>${esc(tp.label)}</option>`).join('')}
+    </select></td>`;
+    case'ref':return`<td><select class="cell-select" onchange="patchRow('tasks','${id}','${fid}',this.value)">
+      <option value="">— Aucun —</option>
+      ${projects.map(p=>`<option value="${p.id}" ${String(t[fid])===String(p.id)?'selected':''}>${esc(p.nom)}</option>`).join('')}
+    </select></td>`;
+    case'datetime':{
+      const dt=tsToDatetime(t[fid]);
+      return`<td><div class="cell-datetime">
+        <input class="cell-date" type="date" value="${dt.date}" style="min-width:110px"
+          oninput="patchDatetime('${id}','${fid}',this.value,this.closest('.cell-datetime').querySelector('.cell-time').value)"/>
+        <input class="cell-time" type="time" value="${dt.time}"
+          oninput="patchDatetime('${id}','${fid}',this.closest('.cell-datetime').querySelector('.cell-date').value,this.value)"/>
+      </div></td>`;}
+    case'number':return`<td><input class="cell-input" type="number" value="${t[fid]||''}" placeholder="0"
+      oninput="patchRow('tasks','${id}','${fid}',+this.value)" style="width:80px"/></td>`;
+    case'boolean':return`<td class="cell-checkbox"><input type="checkbox" ${t[fid]?'checked':''}
+      onchange="patchRow('tasks','${id}','${fid}',this.checked)"/></td>`;
+    default:return`<td><input class="cell-input" value="${esc(t[fid]||'')}" placeholder="${esc(f.label)}"
+      oninput="patchRow('tasks','${id}','${fid}',this.value)"/></td>`;
+  }
+}
+function patchDatetime(id,field,date,time){
+  const ts=datetimeToTs(date,time);
+  patchRow('tasks',id,field,ts);
+}
+
+/* ══════════════ DATA MANAGER — PROJETS ══════════════ */
+function renderDmProjects(){
+  const ctr=document.getElementById('dmProjectsContainer');
+  const rows=[...projects].sort((a,b)=>String(b.id).localeCompare(String(a.id)));
+  const tbody=rows.map(p=>{
+    const isNew=String(p.id).startsWith('tmp_');
+    const color=p.couleur||'#6366f1';
+    return`<tr class="${isNew?'new-row':''}" data-id="${p.id}">
+      <td><div class="cell-color-wrap">
+        <div class="cell-color-swatch" style="background:${color}" onclick="this.nextElementSibling.click()"></div>
+        <input type="color" value="${color}" style="width:0;height:0;opacity:0;position:absolute"
+          oninput="this.previousElementSibling.style.background=this.value;patchRow('projects','${p.id}','couleur',this.value)"/>
+        <input class="cell-input" value="${color}" style="width:80px;font-family:monospace;font-size:.76rem"
+          oninput="patchRow('projects','${p.id}','couleur',this.value)"/>
+      </div></td>
+      <td><input class="cell-input" value="${esc(p.nom||'')}" placeholder="Nom du projet"
+        oninput="patchRow('projects','${p.id}','nom',this.value)"/></td>
+      <td class="cell-checkbox"><input type="checkbox" ${p.actif!==false?'checked':''}
+        onchange="patchRow('projects','${p.id}','actif',this.checked)"/></td>
+      <td class="cell-actions">
+        <button class="btn-cell save" onclick="saveRow('projects','${p.id}')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></button>
+        <button class="btn-cell del" onclick="deleteRow('projects','${p.id}')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
+      </td></tr>`;
+  }).join('');
+  ctr.innerHTML=`
+    <div class="dm-toolbar">
+      <button class="btn success sm" onclick="addRow('projects')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Nouveau projet</button>
+      <button class="btn sm" onclick="loadDataIfNeeded().then(()=>renderDmProjects())"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>Actualiser</button>
+    </div>
+    <div class="dm-table-wrap"><table class="dm-table">
+      <thead><tr><th style="width:180px">Couleur</th><th>Nom</th><th style="width:70px">Actif</th><th style="width:72px">Actions</th></tr></thead>
+      <tbody>${tbody||'<tr><td colspan="4"><div class="dm-empty"><div class="dm-empty-icon">📁</div><p>Aucun projet</p></div></td></tr>'}</tbody>
+    </table></div>
+    <div style="margin-top:8px;font-size:.72rem;color:var(--text-light)">${projects.length} projet${projects.length>1?'s':''} au total</div>`;
+}
+
+/* ══════════════ DATA MANAGER — ÉQUIPE ══════════════ */
+function renderDmTeam(){
+  const ctr=document.getElementById('dmTeamContainer');
+  const rows=[...team].sort((a,b)=>String(b.id).localeCompare(String(a.id)));
+  const tbody=rows.map(m=>{
+    const isNew=String(m.id).startsWith('tmp_');
+    const color=m.couleur||'#4f46e5';
+    const ini=(m.nom||'?').split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2)||'?';
+    return`<tr class="${isNew?'new-row':''}" data-id="${m.id}">
+      <td><div style="display:flex;align-items:center;gap:8px;padding:5px 9px">
+        <div id="av_${m.id}" style="width:28px;height:28px;border-radius:50%;background:${color};color:white;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;flex-shrink:0">${ini}</div>
+        <input class="cell-input" value="${esc(m.nom||'')}" placeholder="Prénom Nom"
+          oninput="patchRow('team','${m.id}','nom',this.value);updateTeamAvatar('${m.id}',this.value)" style="flex:1"/>
+      </div></td>
+      <td><div class="cell-color-wrap">
+        <div class="cell-color-swatch" style="background:${color}" onclick="this.nextElementSibling.click()"></div>
+        <input type="color" value="${color}" style="width:0;height:0;opacity:0;position:absolute"
+          oninput="this.previousElementSibling.style.background=this.value;document.getElementById('av_${m.id}').style.background=this.value;patchRow('team','${m.id}','couleur',this.value)"/>
+        <input class="cell-input" value="${color}" style="width:80px;font-family:monospace;font-size:.76rem"
+          oninput="patchRow('team','${m.id}','couleur',this.value)"/>
+      </div></td>
+      <td class="cell-checkbox"><input type="checkbox" ${m.actif!==false?'checked':''}
+        onchange="patchRow('team','${m.id}','actif',this.checked)"/></td>
+      <td class="cell-actions">
+        <button class="btn-cell save" onclick="saveRow('team','${m.id}')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></button>
+        <button class="btn-cell del" onclick="deleteRow('team','${m.id}')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
+      </td></tr>`;
+  }).join('');
+  ctr.innerHTML=`
+    <div class="dm-toolbar">
+      <button class="btn success sm" onclick="addRow('team')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Nouveau membre</button>
+      <button class="btn sm" onclick="loadDataIfNeeded().then(()=>renderDmTeam())"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>Actualiser</button>
+    </div>
+    <div class="dm-table-wrap"><table class="dm-table">
+      <thead><tr><th>Nom</th><th style="width:180px">Couleur</th><th style="width:70px">Actif</th><th style="width:72px">Actions</th></tr></thead>
+      <tbody>${tbody||'<tr><td colspan="4"><div class="dm-empty"><div class="dm-empty-icon">👥</div><p>Aucun membre</p></div></td></tr>'}</tbody>
+    </table></div>
+    <div style="margin-top:8px;font-size:.72rem;color:var(--text-light)">${team.length} membre${team.length>1?'s':''} au total</div>`;
+}
+function updateTeamAvatar(id,nom){const el=document.getElementById('av_'+id);if(el)el.textContent=nom.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2)||'?';}
+
+/* ══════════════ CRUD ══════════════ */
+function patchRow(table,id,field,value){
+  const sid=String(id);
+  if(!_pending[table][sid])_pending[table][sid]={};
+  _pending[table][sid][field]=value;
+  const rec={tasks,projects,team}[table].find(r=>String(r.id)===sid);
+  if(rec)rec[field]=value;
+}
+function addRow(table){
+  const tmpId=nextTmpId();
+  const defs={tasks:{id:tmpId,titre:'',statut:'todo',priorite:'3',type:'tache',progression:0},
+    projects:{id:tmpId,nom:'',couleur:'#6366f1',actif:true},
+    team:{id:tmpId,nom:'',couleur:'#4f46e5',actif:true}};
+  {tasks,projects,team}[table].unshift(defs[table]);
+  rerenderTable(table);
+  setTimeout(()=>{const el=document.querySelector(`tr[data-id="${tmpId}"] input.cell-input`);if(el)el.focus();},60);
+}
+async function saveRow(table,id){
+  const sid=String(id),isNew=sid.startsWith('tmp_');
+  const patch=_pending[table][sid]||{};
+  const arr={tasks,projects,team}[table];
+  const rec=arr.find(r=>String(r.id)===sid);
+  if(!rec){showToast('Introuvable','error');return;}
+  const fullRec={...rec,...patch};
+  if(!gristReady){Object.assign(rec,patch);delete _pending[table][sid];if(isNew)rec.id=Date.now();showToast('✓ Sauvegardé (démo)','success');rerenderTable(table);return;}
+  try{
+    const tbl={tasks:cfg.tables.tasks,projects:cfg.tables.projects,team:cfg.tables.team}[table];
+    if(isNew){
+      const fields={};Object.entries(fullRec).forEach(([k,v])=>{if(k!=='id')fields[k]=v;});
+      const result=await grist.docApi.applyUserActions([['AddRecord',tbl,null,fields]]);
+      rec.id=result?.retValues?.[0]??Date.now();
+    }else{
+      if(Object.keys(patch).length)await grist.docApi.applyUserActions([['UpdateRecord',tbl,Number(id),patch]]);
+    }
+    Object.assign(rec,patch);delete _pending[table][sid];
+    showToast('✓ Sauvegardé','success');rerenderTable(table);
+  }catch(e){console.error(e);showToast('Erreur : '+e.message,'error');}
+}
+async function deleteRow(table,id){
+  const ok=await confirm2('Supprimer cet enregistrement ?','Cette action est irréversible.','Supprimer');
+  if(!ok)return;
+  const sid=String(id);const arr={tasks,projects,team}[table];
+  const idx=arr.findIndex(r=>String(r.id)===sid);if(idx===-1)return;
+  if(!gristReady||sid.startsWith('tmp_')){arr.splice(idx,1);delete _pending[table][sid];showToast('Supprimé','');rerenderTable(table);return;}
+  try{
+    const tbl={tasks:cfg.tables.tasks,projects:cfg.tables.projects,team:cfg.tables.team}[table];
+    await grist.docApi.applyUserActions([['RemoveRecord',tbl,Number(id)]]);
+    arr.splice(idx,1);delete _pending[table][sid];showToast('✓ Supprimé','success');rerenderTable(table);
+  }catch(e){console.error(e);showToast('Erreur : '+e.message,'error');}
+}
+function rerenderTable(t){if(t==='tasks')renderDmTasks();else if(t==='projects')renderDmProjects();else if(t==='team')renderDmTeam();}
+
+/* ══════════════ SAVE / RESET ══════════════ */
+async function saveSettings(){
+  try{
+    if(gristReady){const ex=await grist.widgetApi.getOptions()||{};await grist.widgetApi.setOptions({...ex,shellConfig:cfg});}
+    applyFullConfig();markClean();showToast('✓ Paramètres sauvegardés','success');
+  }catch(e){console.error(e);document.getElementById('saveStatus').textContent='✗ Erreur';document.getElementById('saveStatus').className='save-status error';showToast('Erreur de sauvegarde','error');}
+}
+function resetDefaults(){
+  confirm2('Réinitialiser la configuration ?','Toutes les personnalisations seront remises à zéro.','Réinitialiser').then(ok=>{
+    if(!ok)return;cfg=deepClone(DEFAULT_CONFIG);populateSettingsUI();applyFullConfig();markDirty();showToast('Configuration réinitialisée','');
+  });
+}
+
+/* ══════════════ INIT ══════════════ */
+async function init(){
+  try{
+    await grist.ready({requiredAccess:'full'});
+    gristReady=true;
+    const opts=await grist.widgetApi.getOptions();
+    if(opts?.shellConfig)cfg=deepMerge(deepClone(DEFAULT_CONFIG),opts.shellConfig);
+    applyFullConfig();
+    await loadDataIfNeeded();
+    grist.onOptions(o=>{if(o?.shellConfig){cfg=deepMerge(deepClone(DEFAULT_CONFIG),o.shellConfig);applyFullConfig();}});
+    grist.onRecords(async()=>await loadDataIfNeeded());
+  }catch(e){
+    console.log('Mode standalone');
+    projects=[{id:1,nom:'Refonte Portail',couleur:'#4f46e5',actif:true},{id:2,nom:'App Mobile',couleur:'#10b981',actif:true}];
+    team=[{id:1,nom:'Alice Martin',couleur:'#4f46e5',actif:true},{id:2,nom:'Bob Durant',couleur:'#10b981',actif:true}];
+    const day=d=>Math.floor((Date.now()+d*86400000)/1000);
+    tasks=[
+      {id:1,titre:'Analyse besoins',priorite:'1',projet:1,dateDebut:day(-5),dateEcheance:day(-2),progression:100,statut:'done',type:'tache'},
+      {id:2,titre:'Dev Backend',priorite:'1',projet:1,dateDebut:day(-1),dateEcheance:day(3),progression:60,statut:'inprogress',type:'tache'},
+      {id:3,titre:'Design UI',priorite:'2',projet:2,dateDebut:day(0),dateEcheance:day(1),progression:80,statut:'review',type:'tache'},
+      {id:4,titre:'Livraison MVP',priorite:'1',projet:1,dateEcheance:day(15),progression:0,statut:'todo',type:'jalon'},
+    ];
+  }
+  renderNavTabs();
+  const first=cfg.tabs.find(t=>t.visible);
+  if(first)go(first.id);
+}
+init();
 </script>
 </body>
 </html>
