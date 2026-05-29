@@ -153,7 +153,7 @@ body{display:flex;flex-direction:column;background:var(--bg)}
 .dm-table tr.new-row:hover td{background:#eef0ff}
 .cell-input{width:100%;padding:7px 9px;border:none;background:transparent;font-size:.8rem;font-family:inherit;color:var(--text);outline:none}
 .cell-input:focus{background:var(--primary-light)}
-.cell-datetime{display:flex;flex-direction:column;gap:2px;padding:4px 6px}
+.cell-datetime{display:flex;flex-direction:column;gap:3px;padding:4px 6px}
 .cell-date{width:100%;padding:4px 6px;border:1px solid var(--border);border-radius:5px;font-size:.76rem;font-family:inherit;background:white}
 .cell-date:focus{outline:none;border-color:var(--primary);background:var(--primary-light)}
 .cell-time{width:100%;padding:3px 6px;border:1px solid var(--border);border-radius:5px;font-size:.74rem;font-family:monospace;background:white;color:var(--text-muted)}
@@ -540,7 +540,10 @@ function deepMerge(base,over){
 function tsToDatetime(ts){
   if(!ts)return{date:'',time:''};
   const d=new Date(ts*1000);
-  return{date:d.toISOString().split('T')[0],time:d.toTimeString().slice(0,5)};
+  const pad=n=>String(n).padStart(2,'0');
+  const date=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  const time=`${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return{date,time};
 }
 function datetimeToTs(date,time){
   if(!date)return null;
@@ -929,12 +932,12 @@ function renderTaskCell(t,f){
     </select></td>`;
     case'datetime':{
       const dt=tsToDatetime(t[fid]);
-      return`<td><div class="cell-datetime">
-        <input class="cell-date" type="date" value="${dt.date}" style="min-width:110px"
+      return`<td style="min-width:195px"><div class="cell-datetime">
+        <input class="cell-date" type="date" value="${dt.date}"
           oninput="patchDatetime('${id}','${fid}',this.value,this.closest('.cell-datetime').querySelector('.cell-time').value)"/>
         <input class="cell-time" type="time" value="${dt.time}"
           oninput="patchDatetime('${id}','${fid}',this.closest('.cell-datetime').querySelector('.cell-date').value,this.value)"/>
-      </div></td>`;}
+      </div></td>`.}
     case'number':return`<td><input class="cell-input" type="number" value="${t[fid]||''}" placeholder="0"
       oninput="patchRow('tasks','${id}','${fid}',+this.value)" style="width:80px"/></td>`;
     case'boolean':return`<td class="cell-checkbox"><input type="checkbox" ${t[fid]?'checked':''}
